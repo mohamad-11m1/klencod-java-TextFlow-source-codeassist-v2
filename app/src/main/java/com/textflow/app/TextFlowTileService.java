@@ -1,0 +1,3 @@
+package com.textflow.app;
+import android.content.*; import android.graphics.drawable.Icon; import android.service.quicksettings.Tile; import android.service.quicksettings.TileService;
+public class TextFlowTileService extends TileService { @Override public void onStartListening(){super.onStartListening();getQsTile().setState(Tile.STATE_INACTIVE);getQsTile().setIcon(Icon.createWithResource(this,R.drawable.ic_textflow));getQsTile().updateTile();} @Override public void onClick(){super.onClick(); Intent i=new Intent(this,ConsentActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TOP); startActivityAndCollapse(i);}}

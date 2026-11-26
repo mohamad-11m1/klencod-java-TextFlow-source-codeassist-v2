@@ -1,0 +1,8 @@
+package com.textflow.app;
+import android.content.Context; import java.io.*; import java.net.*; import java.util.concurrent.*;
+public final class ModelManager {
+ private static final String BASE="https://github.com/tesseract-ocr/tessdata_fast/raw/main/";
+ public interface Callback { void progress(String s); void done(boolean ok, String message); }
+ public static void download(Context context, Callback cb){ ExecutorService ex=Executors.newSingleThreadExecutor(); ex.execute(()->{ boolean ok=true; String msg="تم تنزيل البيانات"; try { File dir=AppPrefs.tessdataDir(context); cb.progress("تنزيل العربية…"); downloadOne(BASE+"ara.traineddata",new File(dir,"ara.traineddata")); cb.progress("تنزيل الإنجليزية…"); downloadOne(BASE+"eng.traineddata",new File(dir,"eng.traineddata")); } catch(Exception e){ok=false; msg="فشل التنزيل: "+e.getMessage();} boolean result=ok; String m=msg; new android.os.Handler(context.getMainLooper()).post(()->cb.done(result,m)); ex.shutdown(); }); }
+ private static void downloadOne(String u,File out)throws IOException{ HttpURLConnection c=(HttpURLConnection)new URL(u).openConnection(); c.setConnectTimeout(20000);c.setReadTimeout(60000);c.setInstanceFollowRedirects(true); if(c.getResponseCode()!=200)throw new IOException("HTTP "+c.getResponseCode()); File tmp=new File(out+".part"); try(InputStream in=new BufferedInputStream(c.getInputStream());OutputStream os=new BufferedOutputStream(new FileOutputStream(tmp))){byte[] b=new byte[8192];int n;while((n=in.read(b))!=-1)os.write(b,0,n);} if(!tmp.renameTo(out))throw new IOException("تعذر حفظ الملف"); c.disconnect(); }
+}
